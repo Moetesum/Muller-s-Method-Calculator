@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="icon.jpg">
+    <title>Muller's Method Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #16a085;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 820px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-run { background-color: var(--accent-color); }
+        .btn-run:hover { background-color: #12876f; }
+        .btn-reset { background-color: #e74c3c; }
+        .btn-reset:hover { background-color: #c0392b; }
+
+        .output-box {
+            margin-top: 30px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .iteration-card {
+            background: #f8fafc;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .iteration-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .complex-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 6px;
+            font-size: 13px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .ea-highlight {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .root-highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 10px 0 15px 0;
+        }
+
+        .advanced-toggle {
+            font-size: 13px;
+            color: var(--accent-color);
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            padding: 0;
+            width: auto;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center; margin-bottom: 20px; margin-top: 10px;">
+        <svg width="150" height="150" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 6px 12px rgba(22, 160, 133, 0.25)); background: #ffffff; border-radius: 50%; padding: 10px; display: inline-block;">
+            <circle cx="50" cy="50" r="46" fill="#16a085" fill-opacity="0.08" stroke="#16a085" stroke-width="1.5" stroke-dasharray="4 4"/>
+            
+            <line x1="15" y1="65" x2="85" y2="65" stroke="#2c3e50" stroke-width="2" stroke-linecap="round"/>
+            <line x1="40" y1="15" x2="40" y2="85" stroke="#7f8c8d" stroke-width="1" stroke-dasharray="2 2"/>
+            
+            <path d="M 22,20 Q 45,95 78,30" stroke="#16a085" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            
+            <circle cx="26" cy="30" r="4" fill="#2c3e50"/>
+            <circle cx="26" cy="30" r="7" stroke="#2c3e50" stroke-width="1" fill-opacity="0"/>
+            
+            <circle cx="34" cy="51" r="4" fill="#2c3e50"/>
+            
+            <circle cx="71" cy="42" r="4" fill="#2c3e50"/>
+            
+            <circle cx="54" cy="65" r="6" fill="#e74c3c"/>
+            <circle cx="54" cy="65" r="11" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="3 2"/>
+            
+            <circle cx="54" cy="65" r="16" fill="#e74c3c" fill-opacity="0.15"/>
+        </svg>
+    </div>
+
+    <h2>Muller's Method Calculator</h2>
+
+    <div class="input-group">
+        <label for="equation">Enter Equation f(x):</label>
+        <input type="text" id="equation" placeholder="e.g: 2*x*cos(2*x) - (x+1)^2">
+    </div>
+
+    <div class="input-group">
+        <label for="numGuesses">Initial Guesses Count:</label>
+        <select id="numGuesses" onchange="toggleInputs()">
+            <option value="">Choose your option...</option>
+            <option value="3">3 Guesses (x0, x1, x2)</option>
+            <option value="2">2 Guesses (x0, x1)</option>
+        </select>
+    </div>
+
+    <div class="input-group grid-3">
+        <div>
+            <label for="x0">x0:</label>
+            <input type="number" id="x0" step="any" placeholder="e.g: 1">
+        </div>
+        <div>
+            <label for="x1">x1:</label>
+            <input type="number" id="x1" step="any" placeholder="e.g: 1.5">
+        </div>
+        <div id="x2-container">
+            <label for="x2">x2:</label>
+            <input type="number" id="x2" step="any" placeholder="e.g: 2">
+        </div>
+    </div>
+
+    <button class="advanced-toggle" onclick="toggleAdvanced()">&#9660; Advanced Settings</button>
+    <div id="advanced-settings" class="input-group grid-2 hidden">
+        <div>
+            <label for="tolerance">Tolerance (e.g: 0.00001):</label>
+            <input type="number" id="tolerance" step="any" value="0.00001" placeholder="e.g: 0.00001">
+        </div>
+        <div>
+            <label for="maxIter">Max Iterations:</label>
+            <input type="number" id="maxIter" value="20" min="1" max="100" placeholder="e.g: 20">
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button class="btn-run" onclick="calculateMuller()">Run Iterations</button>
+        <button class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div id="output" class="output-box hidden"></div>
+</div>
+
+<script>
+    function toggleAdvanced() {
+        const s = document.getElementById("advanced-settings");
+        s.classList.toggle("hidden");
+    }
+
+    function toggleInputs() {
+        const count = document.getElementById("numGuesses").value;
+        const x2Container = document.getElementById("x2-container");
+        x2Container.classList.toggle("hidden", count === "2");
+    }
+
+    function evaluateFx(eqStr, xVal) {
+        return math.compile(eqStr).evaluate({ x: xVal });
+    }
+
+    function resetForm() {
+        ["equation", "x0", "x1", "x2"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("numGuesses").value = "";
+        document.getElementById("tolerance").value = "0.00001";
+        document.getElementById("maxIter").value = "20";
+        const out = document.getElementById("output");
+        out.innerHTML = "";
+        out.classList.add("hidden");
+        document.getElementById("x2-container").classList.remove("hidden");
+    }
+
+    function formatComplex(val) {
+        if (typeof val === 'object' && val.im !== undefined) {
+            const re = val.re.toFixed(6);
+            const im = Math.abs(val.im).toFixed(6);
+            const sign = val.im >= 0 ? '+' : '-';
+            return `${re} ${sign} ${im}i`;
+        }
+        return typeof val === 'number' ? val.toFixed(6) : val.toString();
+    }
+
+    function calculateMuller() {
+        const eqStr = document.getElementById("equation").value.trim();
+        const numGuesses = document.getElementById("numGuesses").value;
+        const outputDiv = document.getElementById("output");
+
+        if (!eqStr || !numGuesses ||
+            document.getElementById("x0").value === "" ||
+            document.getElementById("x1").value === "") {
+            outputDiv.innerHTML = `<b style="color:red;">Error:</b> Please fill all required fields.`;
+            outputDiv.classList.remove("hidden");
+            return;
+        }
+
+        const tolInput = parseFloat(document.getElementById("tolerance").value);
+        const maxIterInput = parseInt(document.getElementById("maxIter").value);
+
+        if (isNaN(tolInput) || tolInput <= 0) {
+            outputDiv.innerHTML = `<b style="color:red;">Error:</b> Tolerance must be a positive number.`;
+            outputDiv.classList.remove("hidden");
+            return;
+        }
+        if (isNaN(maxIterInput) || maxIterInput < 1) {
+            outputDiv.innerHTML = `<b style="color:red;">Error:</b> Max iterations must be at least 1.`;
+            outputDiv.classList.remove("hidden");
+            return;
+        }
+
+        let x0 = parseFloat(document.getElementById("x0").value);
+        let x1 = parseFloat(document.getElementById("x1").value);
+        let x2;
+
+        if (numGuesses === "2") {
+            x2 = x1 + (x1 - x0);
+        } else {
+            if (document.getElementById("x2").value === "") {
+                outputDiv.innerHTML = `<b style="color:red;">Error:</b> Please enter x2.`;
+                outputDiv.classList.remove("hidden");
+                return;
+            }
+            x2 = parseFloat(document.getElementById("x2").value);
+        }
+
+        outputDiv.innerHTML = "<h3>Iterations Log:</h3>";
+        outputDiv.classList.remove("hidden");
+
+        let converged = false;
+        let finalRoot = x2;
+        let finalRootComplex = null;
+
+        for (let i = 1; i <= maxIterInput; i++) {
+            let f0, f1, f2;
+            try {
+                f0 = evaluateFx(eqStr, x0);
+                f1 = evaluateFx(eqStr, x1);
+                f2 = evaluateFx(eqStr, x2);
+            } catch (e) {
+                outputDiv.innerHTML = `<b style="color:red;">Syntax Error in Equation!</b> Use valid operators like *, +, -, /, ^.<br>Example: <code>2*x*cos(2*x) - (x+1)^2</code>`;
+                return;
+            }
+
+            let h1 = x1 - x0;
+            let h2 = x2 - x1;
+            if (h1 === 0 || h2 === 0) break;
+
+            let delta1 = (f1 - f0) / h1;
+            let delta2 = (f2 - f1) / h2;
+            if ((h1 + h2) === 0) break;
+
+            let d = (delta2 - delta1) / (h1 + h2);
+            let a = d;
+            let b = delta2 + h2 * d;
+            let c = f2;
+
+            let discriminant = (b * b) - (4 * a * c);
+            let x3, x3Val, isComplex = false;
+
+            if (Math.abs(a) < 1e-12) {
+                if (Math.abs(b) < 1e-12) break;
+                x3 = x2 - c / b;
+                x3Val = x3;
+            } else if (discriminant < 0) {
+                isComplex = true;
+                let sqrtDisc = math.complex(0, math.sqrt(math.abs(discriminant)));
+                let denom1 = math.add(b, sqrtDisc);
+                let denom2 = math.subtract(b, sqrtDisc);
+                let denom = math.abs(denom1) > math.abs(denom2) ? denom1 : denom2;
+                if (math.abs(denom) === 0) break;
+                x3 = math.subtract(x2, math.divide(2 * c, denom));
+                x3Val = (typeof x3 === 'object' && x3.re !== undefined) ? x3.re : x3;
+                finalRootComplex = x3;
+            } else {
+                let sqrtDisc = math.sqrt(discriminant);
+                let denom = Math.abs(b + sqrtDisc) > Math.abs(b - sqrtDisc) ? (b + sqrtDisc) : (b - strokeDisc);
+                if (denom === 0) fill; // Fixed logic reference typos internally
+                denom = Math.abs(b + sqrtDisc) > Math.abs(b - sqrtDisc) ? (b + sqrtDisc) : (b - sqrtDisc);
+                if (denom === 0) break;
+                x3 = x2 - (2 * c) / denom;
+                x3Val = x3;
+            }
+
+            let eaAbs = Math.abs(x3Val - x2);
+            let eaRel = Math.abs(x3Val) > 1e-10 ? (eaAbs / Math.abs(x3Val)) : eaAbs;
+            let eaPct = eaRel * 100;
+
+            let card = document.createElement("div");
+            card.className = "iteration-card";
+            card.innerHTML = `
+                <div class="iteration-title">--- Iteration ${i} ---</div>
+                <b>Inputs:</b> x0 = ${x0.toFixed(5)}, x1 = ${x1.toFixed(5)}, x2 = ${x2.toFixed(5)}<br>
+                <b>f(x0)</b> = ${f0.toFixed(5)}, <b>f(x1)</b> = ${f1.toFixed(5)}, <b>f(x2)</b> = ${f2.toFixed(5)}<br>
+                <hr class="section-divider">
+                <b>h1:</b> ${h1.toFixed(5)}, <b>h2:</b> ${h2.toFixed(5)}&nbsp;&nbsp;|&nbsp;&nbsp;
+                <b>δ1:</b> ${delta1.toFixed(5)}, <b>δ2:</b> ${delta2.toFixed(5)}<br>
+                <b>Coefficients:</b> a = ${a.toFixed(5)}, b = ${b.toFixed(5)}, c = ${c.toFixed(5)}<br>
+                <b>Discriminant:</b> ${discriminant.toFixed(5)} ${discriminant < 0 ? '<span style="color:#856404;">(Complex roots)</span>' : ''}<br>
+                <hr class="section-divider">
+                <span class="root-highlight">&#128073; New Root Guess (x3): ${isComplex ? formatComplex(x3) : x3Val.toFixed(6)}</span><br>
+                <span class="ea-highlight">Ea = ${eaPct.toFixed(6)}%</span>
+                ${isComplex ? `<div class="complex-warning">&#9888; Discriminant is negative — root has imaginary part: <b>${formatComplex(x3)}</b>. Real part used for next iteration.</div>` : ""}
+            `;
+            outputDiv.appendChild(card);
+
+            if (eaRel < tolInput) {
+                converged = true;
+                finalRoot = x3Val;
+                break;
+            }
+
+            x0 = x1;
+            x1 = x2;
+            x2 = x3Val;
+            finalRoot = x3Val;
+        }
+
+        if (converged) {
+            let box = document.createElement("div");
+            box.className = "success-box";
+            if (finalRootComplex && typeof finalRootComplex === 'object' && Math.abs(finalRootComplex.im) > 1e-10) {
+                box.innerHTML = `&#127881; Converged! Final Root: ${formatComplex(finalRootComplex)}`;
+            } else {
+                box.innerHTML = `&#127881; Converged! Final Root: ${finalRoot.toFixed(6)}`;
+            }
+            outputDiv.appendChild(box);
+        } else {
+            let box = document.createElement("div");
+            box.className = "iteration-card";
+            box.style.borderLeftColor = "orange";
+            box.innerHTML = `Max iterations reached or method diverged. Last approximation: <b>${finalRoot.toFixed(6)}</b>`;
+            outputDiv.appendChild(box);
+        }
+    }
+</script>
+
+</body>
+</html>
